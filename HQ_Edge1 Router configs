@@ -1,0 +1,279 @@
+HQ_EDGE1#show  running-config 
+Building configuration...
+
+Current configuration : 5251 bytes
+!
+version 15.1
+service timestamps log datetime msec
+service timestamps debug datetime msec
+service password-encryption
+!
+hostname HQ_EDGE1
+!
+login on-failure log
+login on-success log
+!
+!
+enable secret 5 $1$mERr$6tLhh4Ex0PZDDfa6Z1ek71
+!
+!
+!
+clock timezone CET 1
+!
+!
+!
+!
+no ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+!
+!
+username admin privilege 15 secret 5 $1$mERr$mUkBiSxUCNDqanrFGNfOA.
+!
+!
+license udi pid CISCO2811/K9 sn FTX10173P9Z-
+!
+!
+!
+crypto isakmp policy 10
+ encr aes 256
+ authentication pre-share
+ group 5
+!
+crypto isakmp key HILTONVPN address 100.0.0.17
+!
+!
+!
+crypto ipsec transform-set TS-HQ-HO esp-aes 256 esp-sha-hmac
+!
+crypto map CMAP-HQ-HO 10 ipsec-isakmp 
+ set peer 100.0.0.17
+ set pfs group5
+ set transform-set TS-HQ-HO 
+ match address VPN-HQ-HO
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name hq.hilton.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface FastEthernet0/0
+ description TO_HQ_SW1_TRUNK
+ no ip address
+ duplex auto
+ speed auto
+!
+interface FastEthernet0/0.10
+ description VLAN10_IRODA
+ encapsulation dot1Q 10
+ ip address 172.16.10.2 255.255.255.0
+ ip helper-address 172.16.30.10
+ standby 10 ip 172.16.10.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface FastEthernet0/0.20
+ description VLAN20_IT_ADMIN
+ encapsulation dot1Q 20
+ ip address 172.16.20.2 255.255.255.0
+ ip helper-address 172.16.30.10
+ standby 20 ip 172.16.20.1
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface FastEthernet0/0.30
+ description VLAN30_SZERVER1
+ encapsulation dot1Q 30
+ ip address 172.16.30.2 255.255.255.240
+ ipv6 address 2001:DB8:172:30::2/64
+ standby 30 ip 172.16.30.1
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface FastEthernet0/0.40
+ description VLAN40_SZERVER2_DMZ
+ encapsulation dot1Q 40
+ ip address 172.16.40.2 255.255.255.240
+ ipv6 address 2001:DB8:172:40::2/64
+ standby 40 ip 172.16.40.1
+ standby 40 priority 110
+ standby 40 preempt
+!
+interface FastEthernet0/0.99
+ description VLAN99_MANAGEMENT
+ encapsulation dot1Q 99
+ ip address 172.16.99.2 255.255.255.0
+ ipv6 address 2001:DB8:172:99::2/64
+ standby 99 ip 172.16.99.1
+ standby 99 priority 110
+ standby 99 preempt
+!
+interface FastEthernet0/0.150
+ description VLAN150_VOICE
+ encapsulation dot1Q 150
+ ip address 172.16.150.2 255.255.255.0
+ ip helper-address 172.16.30.10
+ standby 150 ip 172.16.150.1
+ standby 150 priority 110
+ standby 150 preempt
+!
+interface FastEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Serial0/0/0
+ description TO_ISP1
+ ip address 100.0.0.1 255.255.255.252
+ clock rate 2000000
+ crypto map CMAP-HQ-HO
+!
+interface GigabitEthernet0/1/0
+ no ip address
+ shutdown
+!
+interface Ethernet1/0
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Ethernet1/1
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Ethernet1/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Ethernet1/3
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface Serial0/0/0
+ network 100.0.0.0 0.0.0.3 area 0
+ network 172.16.0.0 0.0.255.255 area 0
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 100.0.0.2 
+ip route 172.16.40.16 255.255.255.240 172.16.40.4 
+ip route 172.16.40.32 255.255.255.240 172.16.40.4 
+ip route 10.10.10.0 255.255.255.240 100.0.0.2 
+ip route 192.168.0.0 255.255.0.0 100.0.0.9 
+ip route 192.168.10.0 255.255.255.224 100.0.0.2 
+ip route 192.168.20.0 255.255.255.224 100.0.0.2 
+ip route 192.168.30.0 255.255.255.224 100.0.0.2 
+ip route 192.168.99.0 255.255.255.224 100.0.0.2 
+ip route 100.0.0.10 255.255.255.255 100.0.0.2 
+ip route 172.16.50.0 255.255.255.0 172.16.40.4 
+ip route 172.16.50.0 255.255.255.240 172.16.40.6 
+ip route 100.0.0.12 255.255.255.252 172.16.99.3 
+ip route 192.168.100.0 255.255.255.0 172.16.99.3 
+!
+ip flow-export version 9
+!
+ipv6 route 2001:DB8:10::/64 2001:DB8:172:99::3
+ipv6 route 2001:DB8:20::/64 2001:DB8:172:99::3
+ipv6 route 2001:DB8:30::/64 2001:DB8:172:99::3
+ipv6 route 2001:DB8:99::/64 2001:DB8:172:99::3
+!
+ip access-list extended VPN-HQ-HO
+ permit ip 172.16.0.0 0.0.255.255 10.10.10.0 0.0.0.15
+ip access-list standard SSH_ADMIN_ONLY
+ permit host 172.16.20.50
+ deny any
+ip access-list standard SSH_FROM_ADMIN
+ permit host 172.16.20.50
+ deny any
+!
+banner motd ^CEz a Debrecen HQ Router!^C
+!
+!
+!
+!
+logging 172.16.30.10
+dial-peer voice 200 voip
+ destination-pattern 200.
+ session target ipv4:192.168.100.1
+!
+dial-peer voice 300 voip
+ destination-pattern 300.
+ session target ipv4:192.168.20.1
+!
+dial-peer voice 5400 voip
+ destination-pattern 5400.
+ session target ipv4:192.168.20.1
+!
+telephony-service
+ max-ephones 5
+ max-dn 5
+ ip source-address 172.16.150.2 port 2000
+ auto assign 1 to 2
+!
+ephone-dn 1
+ number 1001
+!
+ephone-dn 2
+ number 1002
+!
+ephone 1
+ device-security-mode none
+ mac-address 0030.F224.3C2E
+ type 7960
+ button 1:1
+!
+ephone 2
+ device-security-mode none
+ mac-address 0040.0BAD.49A6
+ type 7960
+ button 1:2
+!
+line con 0
+ password 7 0800484300172D2643595F
+ logging synchronous
+ login
+!
+line aux 0
+!
+line vty 0 4
+ access-class SSH_FROM_ADMIN in
+ logging synchronous
+ login local
+ transport input ssh
+line vty 5 15
+ access-class SSH_FROM_ADMIN in
+ login local
+ transport input ssh
+!
+!
+ntp server 172.16.30.10
+!
+end
